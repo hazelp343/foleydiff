@@ -1,0 +1,17 @@
+[build-system]
+requires = ["hatchling>=1.18"]
+build-backend = "hatchling.build"
+
+[project]
+name = "foleydiff"
+dynamic = ["version"]
+description = "Latent-diffusion text-to-audio and sound-effect generation"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "torch>=2.1",
+    "numpy>=1.23",
+]
+
+[tool.hatch.version]
+path = "foleydiff/version.py"
