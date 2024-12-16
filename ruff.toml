@@ -1,0 +1,25 @@
+# Ruff configuration. See https://docs.astral.sh/ruff/
+line-length = 92
+target-version = "py39"
+
+[lint]
+select = [
+    "E",   # pycodestyle errors
+    "F",   # pyflakes
+    "I",   # isort
+    "B",   # flake8-bugbear
+    "C4",  # comprehensions
+    "SIM", # flake8-simplify
+]
+ignore = [
+    "E501",  # line length handled by the formatter
+    "B008",  # function calls in argument defaults (argparse/dataclass friendly)
+    "SIM117",  # nested with-statements read fine for short blocks
+]
+
+[lint.per-file-ignores]
+"tests/*" = ["B018"]
+"examples/*" = ["E402"]
+
+[lint.isort]
+known-first-party = ["foleydiff"]
