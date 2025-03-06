@@ -1,4 +1,10 @@
-"""Griffin-Lim vocoding: turn a (power) mel-spectrogram back into audio."""
+"""Griffin-Lim vocoding: turn a (power) mel-spectrogram back into audio.
+
+There are no learned parameters here, which is exactly why it is the default
+vocoder -- the library can synthesise a waveform end-to-end on CPU without
+downloading any neural vocoder weights. Quality is modest (phase is estimated
+iteratively) but the pipeline stays fully self-contained and reproducible.
+"""
 
 from __future__ import annotations
 
@@ -13,8 +19,12 @@ from .mel import mel_filterbank
 
 
 def mel_to_linear(mel: Tensor, filterbank: Tensor) -> Tensor:
-    """Approximate a linear magnitude spectrogram from a mel one."""
-    inverse = torch.linalg.pinv(filterbank)
+    """Approximate a linear magnitude spectrogram from a mel one.
+
+    Uses the (pseudo-)inverse of the mel filterbank. The result is clamped to be
+    non-negative because a magnitude spectrogram cannot be negative.
+    """
+    inverse = torch.linalg.pinv(filterbank)  # (n_freqs, n_mels)
     linear = torch.matmul(inverse, mel)
     return torch.clamp(linear, min=0.0)
 
@@ -30,13 +40,21 @@ def griffin_lim(
     length: Optional[int] = None,
     generator: Optional[torch.Generator] = None,
 ) -> Tensor:
-    """Estimate a waveform from a linear magnitude spectrogram."""
+    """Estimate a waveform from a linear magnitude spectrogram.
+
+    Implements the fast (momentum) Griffin-Lim iteration. ``magnitude`` has
+    shape ``(batch, n_freqs, frames)``. Pass ``generator`` to make the initial
+    random phase reproducible.
+    """
     if not 0.0 <= momentum < 1.0:
         raise ValueError("momentum must be in [0, 1)")
     rand = torch.rand(magnitude.shape, generator=generator, device=magnitude.device)
     angles = torch.exp(2j * math.pi * rand)
     rebuilt = torch.zeros(magnitude.shape, dtype=torch.complex64, device=magnitude.device)
 
+    # Pin the reconstruction length so the inner STFT keeps a constant frame
+    # count -- otherwise istft/stft can drift by a frame and break broadcasting.
+    inner_length = (magnitude.shape[-1] - 1) * hop_length
     for _ in range(n_iter):
         previous = rebuilt
         inverse = torch.istft(
@@ -45,6 +63,7 @@ def griffin_lim(
             hop_length=hop_length,
             win_length=win_length,
             window=window,
+            length=inner_length,
         )
         rebuilt = torch.stft(
             inverse,
