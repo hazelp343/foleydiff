@@ -1,0 +1,8 @@
+* text=auto eol=lf
+
+*.wav binary
+*.png binary
+*.pt binary
+*.pth binary
+
+*.py text diff=python
