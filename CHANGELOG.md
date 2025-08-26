@@ -6,6 +6,17 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-06-28
+
+### Added
+- DDIM sampler with deterministic (`eta=0`) and stochastic modes.
+- `v_prediction` and `sample` parametrisations alongside `epsilon`.
+- Griffin-Lim vocoder and mel pseudo-inverse for weight-free reconstruction.
+- `tiny` / `small` configuration presets and the `foleydiff` CLI.
+
+### Changed
+- Mel front end defaults aligned with the AudioLDM family (16 kHz, 64 mels).
+
 ## [0.1.0] - 2026-06-28
 
 ### Added
@@ -13,5 +24,6 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   mel-spectrogram VAE, hashing text encoder and the ancestral DDPM sampler.
 - Project scaffolding: packaging, linting, typing, CI and test suite.
 
-[Unreleased]: https://github.com/hazelp343/foleydiff/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/hazelp343/foleydiff/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/hazelp343/foleydiff/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/hazelp343/foleydiff/releases/tag/v0.1.0
