@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+title: "foleydiff: compact latent-diffusion text-to-audio"
+message: "If you use this software, please cite it as below."
+type: software
+authors:
+  - family-names: Yang
+    given-names: Mingyan
+repository-code: "https://github.com/hazelp343/foleydiff"
+license: MIT
+version: 0.3.0
+date-released: "2026-06-28"
+keywords:
+  - audio
+  - diffusion
+  - text-to-audio
+  - sound-effects
+  - pytorch
